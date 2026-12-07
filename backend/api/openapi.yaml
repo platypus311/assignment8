@@ -13,5 +13,116 @@ servers:
   - url: http://localhost:3010/api/v0
 
 paths:
-  # your paths go here
- 
+  /login:
+    post:
+      description: Exchange credentials for a session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        200:
+          description: Logged in; session token set as an HttpOnly cookie
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        401:
+          $ref: '#/components/responses/Unauthorised'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /logout:
+    post:
+      description: Clear the session cookie
+      responses:
+        204:
+          description: Logged out
+        default:
+          $ref: '#/components/responses/Error'
+
+  /me:
+    get:
+      description: The currently logged in member
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Logged in member
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+        401:
+          $ref: '#/components/responses/Unauthorised'
+        default:
+          $ref: '#/components/responses/Error'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: token
+
+  responses:
+    Unauthorised:
+      description: Missing, invalid or expired credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error:
+      description: Unexpected error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+  schemas:
+    Credentials:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 64
+
+    Member:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+
+    Error:
+      type: object
+      required:
+        - message
+        - status
+      properties:
+        message:
+          type: string
+        status:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: object

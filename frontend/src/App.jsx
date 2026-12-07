@@ -1,23 +1,26 @@
-/*
-#######################################################################
-#
-# Copyright (C) 2020-2026  David C. Harrison. All right reserved.
-#
-# You may not use, distribute, publish, or modify this code without
-# the express written permission of the copyright holder.
-#
-#######################################################################
-*/
+import {BrowserRouter, Routes, Route} from 'react-router-dom';
+import CssBaseline from '@mui/material/CssBaseline';
+
+import {AuthProvider} from './auth/AuthContext';
+import Protected from './auth/Protected';
+import Login from './login/Login';
+import Home from './home/Home';
 
 /**
- * Simple component with no state.
+ * Root of the single page app: routing plus the authentication context.
  * @returns {object} JSX
  */
 function App() {
   return (
-    <pre>
-      CSE186 Assignment 8 ( Your UI Goes Here )
-    </pre>
+    <BrowserRouter>
+      <CssBaseline />
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/*" element={<Protected><Home /></Protected>} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
