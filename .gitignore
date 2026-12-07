@@ -1,0 +1,6 @@
+node_modules/
+coverage/
+copypaste/
+dist/
+*.zip
+package-lock.json
