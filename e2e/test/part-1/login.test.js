@@ -1,30 +1,11 @@
-import {it, expect, beforeAll, afterAll, beforeEach, afterEach} from 'vitest';
-import {
-  launch, login, waitForText, URL, MOBILE, DESKTOP,
-} from '../browser.js';
+import {it, expect, beforeEach} from 'vitest';
+import {login, waitForText, usePage, URL, DESKTOP} from '../browser.js';
 
-let browser;
-let context;
+const browser = usePage();
 let page;
 
-beforeAll(async () => {
-  browser = await launch();
-});
-
-afterAll(async () => {
-  await browser.close();
-});
-
-// A fresh context per test so no session cookie carries over
-beforeEach(async () => {
-  context = await browser.createBrowserContext();
-  page = await context.newPage();
-  await page.setViewport(MOBILE);
-  await page.goto(URL);
-});
-
-afterEach(async () => {
-  await context.close();
+beforeEach(() => {
+  page = browser.page;
 });
 
 it('Redirects to the login page', async () => {
