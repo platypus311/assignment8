@@ -71,7 +71,8 @@ function Home() {
           </Tabs>
         </AppBar>
         <Container maxWidth="lg" disableGutters
-          sx={{display: 'flex', gap: 3, p: {xs: 1, sm: 3}}}>
+          sx={{display: 'flex', justifyContent: 'center', gap: 3,
+            p: {xs: 1, sm: 3}}}>
           <Paper component="aside" aria-label="your groups" variant="outlined"
             sx={{display: {xs: 'none', md: 'block'}, width: 300,
               flexShrink: 0, alignSelf: 'flex-start'}}>
@@ -83,7 +84,10 @@ function Home() {
           <Box component="main" sx={{flex: 1, minWidth: 0, maxWidth: 600}}>
             <Routes>
               <Route path="groups" element={
-                <><Heading>Your groups</Heading><GroupList /></>
+                <>
+                  <Heading>Your groups</Heading>
+                  <Paper variant="outlined"><GroupList /></Paper>
+                </>
               } />
               <Route path="groups/:id" element={<GroupFeed />} />
               <Route path="*" element={
