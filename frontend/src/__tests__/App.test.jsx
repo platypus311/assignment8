@@ -1,37 +1,11 @@
-import {it, expect, beforeAll, afterAll, afterEach, beforeEach} from 'vitest';
+import {it, expect} from 'vitest';
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {http, HttpResponse} from 'msw';
-import {setupServer} from 'msw/node';
 
 import App from '../App';
 import {API} from '../auth/AuthContext';
-
-const molly = {email: 'molly@books.com', password: 'mollymember'};
-
-const server = setupServer(
-    http.get(`${API}/me`, () => new HttpResponse(null, {status: 401})),
-    http.post(`${API}/login`, async ({request}) => {
-      const {email, password} = await request.json();
-      return email === molly.email && password === molly.password ?
-        HttpResponse.json({name: 'Molly Member'}) :
-        new HttpResponse(null, {status: 401});
-    }),
-    http.post(`${API}/logout`, () => new HttpResponse(null, {status: 204})),
-);
-
-beforeAll(() => server.listen({onUnhandledRequest: 'error'}));
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
-
-beforeEach(() => {
-  window.history.pushState({}, '', '/');
-});
-
-const loggedIn = () => {
-  server.use(http.get(`${API}/me`, () =>
-    HttpResponse.json({name: 'Molly Member'})));
-};
+import {server, molly, loggedIn} from './mock';
 
 const loginPageShown = async () => {
   expect(await screen.findByRole('heading', {name: 'Sign in'}))

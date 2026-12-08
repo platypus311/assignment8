@@ -19,6 +19,7 @@ import {fileURLToPath} from 'node:url';
 import http from 'http';
 import cookieParser from 'cookie-parser';
 import * as auth from './auth.js';
+import * as post from './post.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,6 +54,7 @@ app.use(
 app.post('/api/v0/login', auth.login);
 app.post('/api/v0/logout', auth.logout);
 app.get('/api/v0/me', auth.check, auth.me);
+app.get('/api/v0/posts', auth.check, post.feed);
 
 app.use((err, req, res, next) => {
   res.status(err.status).json({

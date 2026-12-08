@@ -64,6 +64,25 @@ paths:
         default:
           $ref: '#/components/responses/Error'
 
+  /posts:
+    get:
+      description: Posts the logged in member may see, most recent first
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: Visible posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        401:
+          $ref: '#/components/responses/Unauthorised'
+        default:
+          $ref: '#/components/responses/Error'
+
 components:
   securitySchemes:
     cookieAuth:
@@ -111,6 +130,28 @@ components:
         name:
           type: string
           minLength: 1
+
+    Post:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - author
+        - content
+        - posted
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          $ref: '#/components/schemas/Member'
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        posted:
+          type: string
+          format: date-time
 
     Error:
       type: object
