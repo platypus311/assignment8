@@ -28,3 +28,12 @@ export async function sessionCookie(credentials) {
   const res = await api.request.post('/api/v0/login').send(credentials);
   return res.headers['set-cookie'][0].split(';')[0];
 }
+
+/**
+ * @param {Array<object>} posts posts as returned by the API
+ * @returns {boolean} whether the posts are ordered most recent first
+ */
+export function newestFirst(posts) {
+  const times = posts.map((p) => p.posted);
+  return times.join() === [...times].sort().reverse().join();
+}
