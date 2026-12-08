@@ -20,6 +20,7 @@ import http from 'http';
 import cookieParser from 'cookie-parser';
 import * as auth from './auth.js';
 import * as post from './post.js';
+import * as group from './group.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,6 +56,8 @@ app.post('/api/v0/login', auth.login);
 app.post('/api/v0/logout', auth.logout);
 app.get('/api/v0/me', auth.check, auth.me);
 app.get('/api/v0/posts', auth.check, post.feed);
+app.get('/api/v0/groups', auth.check, group.list);
+app.get('/api/v0/groups/:id/posts', auth.check, group.posts);
 
 app.use((err, req, res, next) => {
   res.status(err.status).json({

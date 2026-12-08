@@ -83,6 +83,64 @@ paths:
         default:
           $ref: '#/components/responses/Error'
 
+  /groups:
+    get:
+      description: Groups the logged in member owns or belongs to, by name
+      security:
+        - cookieAuth: []
+      responses:
+        200:
+          description: The member's groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Group'
+        401:
+          $ref: '#/components/responses/Unauthorised'
+        default:
+          $ref: '#/components/responses/Error'
+
+  /groups/{id}/posts:
+    get:
+      description: Posts in a group, most recent first; members only
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Group id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: Posts in the group
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        401:
+          $ref: '#/components/responses/Unauthorised'
+        403:
+          description: The member does not belong to the group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        404:
+          description: No such group
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        default:
+          $ref: '#/components/responses/Error'
+
 components:
   securitySchemes:
     cookieAuth:
@@ -152,6 +210,42 @@ components:
         posted:
           type: string
           format: date-time
+        group:
+          $ref: '#/components/schemas/GroupRef'
+
+    GroupRef:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+
+    Group:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - description
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        description:
+          type: string
+          maxLength: 500
 
     Error:
       type: object

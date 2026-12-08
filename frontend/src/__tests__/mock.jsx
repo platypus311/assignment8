@@ -16,6 +16,7 @@ export const server = setupServer(
     }),
     http.post(`${API}/logout`, () => new HttpResponse(null, {status: 204})),
     http.get(`${API}/posts`, () => HttpResponse.json([])),
+    http.get(`${API}/groups`, () => HttpResponse.json([])),
 );
 
 beforeAll(() => server.listen({onUnhandledRequest: 'error'}));
@@ -37,4 +38,12 @@ export const loggedIn = () => {
 export function servePosts(posts) {
   server.use(http.get(`${API}/posts`, typeof posts === 'function' ?
     posts : () => HttpResponse.json(posts)));
+}
+
+/**
+ * @param {Array<object>|(() => object)} groups groups to serve, or a handler
+ */
+export function serveGroups(groups) {
+  server.use(http.get(`${API}/groups`, typeof groups === 'function' ?
+    groups : () => HttpResponse.json(groups)));
 }

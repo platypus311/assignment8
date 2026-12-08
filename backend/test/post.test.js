@@ -1,5 +1,5 @@
 import {it, expect, describe} from 'vitest';
-import {api, molly, anna, sessionCookie} from './session.js';
+import {api, molly, anna, sessionCookie, newestFirst} from './session.js';
 
 const feed = async (credentials) => {
   const cookie = await sessionCookie(credentials);
@@ -27,8 +27,7 @@ describe('GET /posts', () => {
 
   it('sorts posts most recent first', async () => {
     const res = await feed(molly);
-    const times = res.body.map((p) => p.posted);
-    expect(times).toEqual([...times].sort().reverse());
+    expect(newestFirst(res.body)).toBe(true);
   });
 
   it('includes the member\'s own private posts', async () => {
