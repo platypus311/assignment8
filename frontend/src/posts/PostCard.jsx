@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {Link as RouterLink} from 'react-router-dom';
 import PropTypes from 'prop-types';
 import Avatar from '@mui/material/Avatar';
 import Card from '@mui/material/Card';
@@ -29,7 +30,19 @@ function PostCard({post}) {
       <CardHeader
         avatar={<Avatar>{post.author.name[0]}</Avatar>}
         title={post.author.name}
-        subheader={when(post.posted)}
+        subheader={
+          <>
+            {when(post.posted)}
+            {post.group && (
+              <>
+                {' in '}
+                <Link component={RouterLink} to={`/groups/${post.group.id}`}>
+                  {post.group.name}
+                </Link>
+              </>
+            )}
+          </>
+        }
         sx={{pb: 0}}
       />
       <CardContent>
@@ -52,6 +65,10 @@ PostCard.propTypes = {
     author: PropTypes.shape({name: PropTypes.string.isRequired}).isRequired,
     content: PropTypes.string.isRequired,
     posted: PropTypes.string.isRequired,
+    group: PropTypes.shape({
+      id: PropTypes.string.isRequired,
+      name: PropTypes.string.isRequired,
+    }),
   }).isRequired,
 };
 
